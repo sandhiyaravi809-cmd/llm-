@@ -1,39 +1,102 @@
-class ScaledDotProductAttention:
+import numpy as np
 
-    def __init__(self):
-        pass
 
-    def softmax(self, x):
-        x = x - np.max(x, axis=-1, keepdims=True)
-        exp = np.exp(x)
-        return exp / np.sum(exp, axis=-1, keepdims=True)
+# Step 1: Tokenization
 
-    def forward(self, Q, K, V, causal=False):
 
-        dk = Q.shape[-1]
+text = "I like to read books"
 
-        # Compute Attention Scores
-        scores = np.matmul(Q, K.transpose(0,1,3,2))
+tokens = text.split()
 
-        # Scale Scores
-        scores = scores / np.sqrt(dk)
+print("Original Text:", text)
+print("Tokens:", tokens)
 
-        # Apply Causal Mask
-        if causal:
 
-            seq = Q.shape[2]
 
-            mask = np.triu(
-                np.ones((seq, seq)),
-                k=1
-            ).astype(bool)
+# Step 2: Simple Embedding
 
-            scores = np.where(mask, -1e9, scores)
 
-        # Softmax
-        weights = self.softmax(scores)
+embedding = {
+    "I": [0.1, 0.2],
+    "like": [0.8, 0.6],
+    "to": [0.3, 0.5],
+    "read": [0.4, 0.9],
+    "books": [0.7, 0.3]
+}
 
-        # Final Output
-        output = np.matmul(weights, V)
+print("\nWord Embeddings:")
 
-        return output, weights
+for token in tokens:
+    print(token, "->", embedding[token])
+
+
+
+# Step 3: Embedding Matrix
+
+
+embedding_matrix = np.array([embedding[word] for word in tokens])
+
+print("\nEmbedding Matrix:")
+print(embedding_matrix)
+
+
+
+# Step 4: Query, Key, Value
+
+
+Q = embedding_matrix
+K = embedding_matrix
+V = embedding_matrix
+
+print("\nQuery Matrix (Q):")
+print(Q)
+
+print("\nKey Matrix (K):")
+print(K)
+
+print("\nValue Matrix (V):")
+print(V)
+
+
+
+# Step 5: Attention Scores
+
+
+scores = np.dot(Q, K.T)
+
+print("\nAttention Scores:")
+print(scores)
+
+
+
+# Step 6: Scale Scores
+
+
+d = K.shape[1]
+
+scaled_scores = scores / np.sqrt(d)
+
+print("\nScaled Attention Scores:")
+print(scaled_scores)
+
+
+
+# Step 7: Softmax
+
+
+exp_scores = np.exp(scaled_scores)
+
+attention_weights = exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
+
+print("\nAttention Weights:")
+print(attention_weights)
+
+
+
+# Step 8: Final Attention Output
+
+
+output = np.dot(attention_weights, V)
+
+print("\nFinal Attention Output:")
+print(output)
